@@ -1,20 +1,43 @@
 [project]
 name = "skill-hunter-py"
 version = "0.1.0"
-description = "Add your description here"
+description = "A REST API for organizing and managing the job search process and work history"
 readme = "README.md"
 authors = [
     { name = "Kristen Nielsen", email = "kristen.e.nielsen@gmail.com" }
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "alembic>=1.20.1",
     "fastapi[standard]>=0.168.1",
+    "psycopg[binary]>=3.3.10",
+    "pydantic>=2.14.4",
     "sqlalchemy>=2.1.10",
 ]
-
-[project.scripts]
-skill-hunter-py = "skill_hunter_py:main"
 
 [build-system]
 requires = ["uv_build>=0.13.17,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
+]
+
+[tool.fastapi]
+entrypoint = "skill_hunter_py.main:app"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.coverage.run]
+source = ["skill_hunter_py"]
