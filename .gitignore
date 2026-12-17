@@ -8,3 +8,12 @@ wheels/
 
 # Virtual environments
 .venv
+.env
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Linting
+.ruff_cache/
