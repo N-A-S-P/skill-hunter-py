@@ -7,7 +7,7 @@ from skill_hunter_py.database import Base
 
 
 class BaseEntity(Base):
-    __abastract__ = True
+    __abstract__ = True
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
 
