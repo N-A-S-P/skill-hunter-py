@@ -8,7 +8,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from skill_hunter_py.enums import AddressType, CompanyType
 from skill_hunter_py.models.base_entity import BaseEntity
 
+from typing import TYPE_CHECKING
 
+if TYPE_CHECKING:
+    from skill_hunter_py.models.opportunity import Opportunity
 class Address(BaseEntity):
     __tablename__ = "addresses"
     line1: Mapped[str] = mapped_column(nullable=False)
@@ -47,4 +50,9 @@ class Company(BaseEntity):
     company_types: Mapped[list[CompanyType]] = mapped_column(
         MutableList.as_mutable(ARRAY(Enum(CompanyType))),
         default=list,
+    )
+
+    opportunities: Mapped[list[Opportunity]] = relationship(
+        back_populates="company",
+        cascade="all, delete-orphan",
     )
