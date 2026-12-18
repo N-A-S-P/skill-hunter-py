@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: skill_hunter
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: supersecurepassword
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"  # exposed for local debugging
+
+volumes:
+  postgres-data:
