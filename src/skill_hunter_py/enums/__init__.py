@@ -20,6 +20,17 @@ class AddressType(StrEnum):
     MAILING = "Mailing"
     BILLING = "Billing"
 
+class ApplicationStatus(StrEnum):
+    LEAD = "Lead"
+    APPLIED = "Applied"
+    SCREENING = "Screening"
+    INTERVIEW = "Interview"
+    OFFER = "Offer"
+    REJECTED = "Rejected"
+    GHOSTED = "Ghosted"
+    ACCEPTED = "Accepted"
+    WITHDREW = "Withdrawn"
+    ARCHIVED = "Archived"
 
 class CompanyType(StrEnum):
     RECRUITING_AGENCY = "Recruiting Agency"
@@ -53,20 +64,6 @@ class InteractionType(StrEnum):
     EMAIL = "Email"
     ONLINE_MEETING = "Online Meeting"
     IN_PERSON_MEETING = "In-Person Meeting"
-
-
-class OpportunityStatus(StrEnum):
-    LEAD = "Lead"
-    APPLIED = "Applied"
-    SCREENING = "Screening"
-    INTERVIEW = "Interview"
-    OFFER = "Offer"
-    REJECTED = "Rejected"
-    GHOSTED = "Ghosted"
-    ACCEPTED = "Accepted"
-    WITHDREW = "Withdrawn"
-    ARCHIVED = "Archived"
-
 
 class OpportunityType(StrEnum):
     DIRECT_HIRE = "Direct Hire"
