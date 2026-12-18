@@ -6,6 +6,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from skill_hunter_py.enums import ContactMethodContext, ContactMethodType
 from skill_hunter_py.models.base_entity import BaseEntity
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from skill_hunter_py.models.company_contact import CompanyContact
 
 class ContactMethod(BaseEntity):
     __tablename__ = "contact_methods"
@@ -43,6 +47,11 @@ class Contact(BaseEntity):
     title: Mapped[str | None]
 
     contact_methods: Mapped[list[ContactMethod]] = relationship(
+        back_populates="contact",
+        cascade="all, delete-orphan",
+    )
+
+    company_contacts: Mapped[list[CompanyContact]] = relationship(
         back_populates="contact",
         cascade="all, delete-orphan",
     )
