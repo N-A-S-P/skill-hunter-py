@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from skill_hunter_py.models.company_contact import CompanyContact
+    from skill_hunter_py.models.engagement import Engagement
     from skill_hunter_py.models.opportunity import Opportunity
 class Address(BaseEntity):
     __tablename__ = "addresses"
@@ -61,4 +62,14 @@ class Company(BaseEntity):
     company_contacts: Mapped[list[CompanyContact]] = relationship(
         back_populates="company",
         cascade="all, delete-orphan",
+    )
+
+    engagements: Mapped[list[Engagement]] = relationship(
+        back_populates="company",
+        foreign_keys="Engagement.company_id"
+    )
+
+    engagements_placed: Mapped[list[Engagement]] = relationship(
+        back_populates="employer_company",
+        foreign_keys="Engagement.employer_company_id",
     )

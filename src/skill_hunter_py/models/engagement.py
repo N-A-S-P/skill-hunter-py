@@ -1,0 +1,134 @@
+from __future__ import annotations
+
+from datetime import date
+
+from sqlalchemy import CheckConstraint, Enum, ForeignKey, Index, Text, text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from skill_hunter_py.enums import ProjectType
+from skill_hunter_py.models.base_entity import BaseEntity
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from skill_hunter_py.models.company import Company
+    from skill_hunter_py.models.competency import Skill, Technology
+    from skill_hunter_py.models.opportunity import Opportunity
+
+class Accomplishment(BaseEntity):
+    __tablename__="accomplishments"
+    __table_args__ = (
+        CheckConstraint(
+            "(engagement_id IS NOT NULL) <> (project_id IS NOT NULL)",
+            name="ck_accomplishments_parent",
+        ),
+    )
+
+    title: Mapped[str]
+    situation: Mapped[str|None] = mapped_column(Text)
+    task: Mapped[str|None] = mapped_column(Text)
+    action: Mapped[str] = mapped_column(Text)
+    result: Mapped[str] = mapped_column(Text)
+
+    engagement_id: Mapped[int|None] = mapped_column(
+        ForeignKey("engagements.id"),
+        index=True,
+    )
+    engagement: Mapped[Engagement|None] = relationship(
+        back_populates="accomplishments",
+    )
+
+    project_id: Mapped[int|None] = mapped_column(
+        ForeignKey("projects.id"),
+        index=True,
+    )
+    project: Mapped[Project|None] = relationship(
+        back_populates="accomplishments",
+    )
+
+class Engagement(BaseEntity):
+    __tablename__ = "engagements"
+    __table_args__ = (
+        CheckConstraint(
+            "started_on <= ended_on",
+            name="ck_engagements_date_range",
+        ),
+    )
+
+    title: Mapped[str]
+
+    started_on: Mapped[date]
+    ended_on: Mapped[date | None]
+
+    opportunity_id: Mapped[int | None] = mapped_column(
+        ForeignKey("opportunities.id"),
+        unique=True,
+    )
+    opportunity: Mapped[Opportunity | None] = relationship(
+        back_populates="engagement",
+    )
+
+    company_id: Mapped[int] = mapped_column(
+        ForeignKey("companies.id"),
+        index=True,
+    )
+    company: Mapped[Company] = relationship(
+        back_populates="engagements",
+        foreign_keys=[company_id]
+    )
+
+    # If not through a staffing agency, leave his None.
+    employer_company_id: Mapped[int | None] = mapped_column(
+        ForeignKey("companies.id"),
+        index=True,
+    )
+    employer_company: Mapped[Company | None] = relationship(
+        back_populates="engagements_placed",
+        foreign_keys=[employer_company_id]
+    )
+
+    projects: Mapped[list[Project]] = relationship(
+        back_populates="engagement"
+    )
+
+    accomplishments: Mapped[list[Accomplishment]] = relationship(
+        back_populates="engagement"
+    )
+
+    skills: Mapped[list[Skill]] = relationship(
+        secondary="engagement_skills",
+        back_populates="engagements"
+    )
+
+    technologies: Mapped[list[Technology]] = relationship(
+        secondary="engagement_technologies",
+        back_populates="engagements",
+    )
+
+class Project(BaseEntity):
+    __tablename__ = "projects"
+
+    engagement_id: Mapped[int|None] = mapped_column(
+        ForeignKey("engagements.id"),
+        index=True,
+    )
+    engagement: Mapped[Engagement|None] = relationship(
+        back_populates="projects"
+    )
+
+    name: Mapped[str]
+    description: Mapped[str] = mapped_column(Text)
+    business_purpose: Mapped[str]
+    role: Mapped[str]
+    type: Mapped[ProjectType] = mapped_column(Enum(ProjectType))
+
+    started_on: Mapped[date|None]
+    ended_on: Mapped[date|None]
+
+    accomplishments: Mapped[list[Accomplishment]] = relationship(
+        back_populates="project"
+    )
+    skills: Mapped[list[Skill]] = relationship(
+        secondary="project_skills",
+        back_populates="projects",
+    )

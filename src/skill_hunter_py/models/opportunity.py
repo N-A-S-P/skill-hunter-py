@@ -12,6 +12,7 @@ from skill_hunter_py.models.base_entity import BaseEntity
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from skill_hunter_py.models.engagement import Engagement
     from skill_hunter_py.models.company import Company
 
 class Opportunity(BaseEntity):
@@ -48,9 +49,12 @@ class Opportunity(BaseEntity):
         ForeignKey("companies.id"),
         index=True,
     )
-
-    company: Mapped["Company"] = relationship(
+    company: Mapped[Company] = relationship(
         back_populates="opportunities",
+    )
+
+    engagement: Mapped[Engagement | None] = relationship(
+        back_populates="opportunity",
     )
 
 class Application(BaseEntity):

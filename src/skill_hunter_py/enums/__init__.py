@@ -70,6 +70,12 @@ class OpportunityType(StrEnum):
     CONTRACT = "Contract"
     CONTRACT_TO_HIRE = "Contract to Hire"
 
+class ProjectType(StrEnum):
+    ACADEMIC = "Academic"
+    PERSONAL = "Personal"
+    PROFESSIONAL = "Professional"
+    OPEN_SOURCE = "Open Source"
+    VOLUNTEER = "Volunteer"
 
 class RelationshipType(StrEnum):
     COWORKER = "Coworker"
@@ -81,6 +87,13 @@ class RelationshipType(StrEnum):
     VENDOR = "Vendor"
     REFERENCE = "Reference"
 
+class TechnologyType(StrEnum):
+    DATABASE = "Database"
+    FRAMEWORK = "Framework"
+    LANGUAGE = "Language"
+    LIBRARY = "Library"
+    PLATFORM = "Platform"
+    TOOL = "Tool"
 
 class WorkLocation(StrEnum):
     ONSITE = "Onsite"
