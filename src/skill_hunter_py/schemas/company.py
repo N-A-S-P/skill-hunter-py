@@ -1,0 +1,22 @@
+from datetime import datetime
+
+from skill_hunter_py.enums import CompanyType
+from skill_hunter_py.schemas import BaseSchema
+
+
+class CompanyRequest(BaseSchema):
+    name: str
+    website: str
+    industry: str
+    company_types: list[CompanyType]
+
+class CompanyListItemResponse(BaseSchema):
+    id: int
+    name: str
+    website: str
+    industry: str
+    company_types: list[CompanyType]
+
+class CompanyResponse(CompanyListItemResponse):
+    created_at: datetime
+    modified_at: datetime | None
