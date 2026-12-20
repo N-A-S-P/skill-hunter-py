@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     from skill_hunter_py.models.company_contact import CompanyContact
     from skill_hunter_py.models.engagement import Engagement
     from skill_hunter_py.models.opportunity import Opportunity
+
 class Address(BaseEntity):
     __tablename__ = "addresses"
     line1: Mapped[str] = mapped_column(nullable=False)
