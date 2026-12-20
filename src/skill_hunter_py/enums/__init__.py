@@ -37,12 +37,10 @@ class CompanyType(StrEnum):
     STAFFING_FIRM = "Staffing Firm"
     HIRER = "Hirer"
 
-
 class ContactMethodContext(StrEnum):
     PERSONAL = "Personal"
     WORK = "Work"
     OTHER = "Other"
-
 
 class ContactMethodType(StrEnum):
     EMAIL = "Email"
@@ -50,14 +48,12 @@ class ContactMethodType(StrEnum):
     LINKEDIN = "LinkedIn"
     WEBSITE = "Website"
 
-
 class EntityType(StrEnum):
     COMPANY = "Company"
     CONTACT = "Contact"
     ENGAGEMENT = "Engagement"
     INTERACTION = "Interaction"
     OPPORTUNITY = "Opportunity"
-
 
 class InteractionType(StrEnum):
     PHONE_CALL = "Phone Call"
