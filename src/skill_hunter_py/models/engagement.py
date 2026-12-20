@@ -132,3 +132,7 @@ class Project(BaseEntity):
         secondary="project_skills",
         back_populates="projects",
     )
+    technologies: Mapped[list[Technology]] = relationship(
+        secondary="project_technologies",
+        back_populates="projects",
+    )
