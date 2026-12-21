@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import Depends
 from sqlalchemy import create_engine, select
-from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.orm import Session, sessionmaker
 
 from skill_hunter_py.config import settings
 
@@ -11,9 +11,6 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from skill_hunter_py.models.base_entity import BaseEntity
-
-class Base(DeclarativeBase):
-    pass
 
 class SkillHunterSession(Session):
     def active_query[T:Base](self, model: type[T]):

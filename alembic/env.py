@@ -8,8 +8,8 @@ from alembic import context
 import os
 
 from skill_hunter_py import models # noqa: F401
+from skill_hunter_py.models.base_entity import Base
 from skill_hunter_py.config import settings
-from skill_hunter_py.database import Base
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
