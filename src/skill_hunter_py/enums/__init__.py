@@ -1,8 +1,5 @@
 from enum import StrEnum
 
-
-from enum import StrEnum
-
 from pydantic_core import core_schema
 
 
