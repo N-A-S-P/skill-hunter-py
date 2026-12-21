@@ -2,6 +2,7 @@ from datetime import datetime
 
 from skill_hunter_py.enums import CompanyType
 from skill_hunter_py.schemas import BaseSchema
+from skill_hunter_py.schemas.address import AddressResponse
 
 
 class CompanyRequest(BaseSchema):
@@ -10,6 +11,7 @@ class CompanyRequest(BaseSchema):
     industry: str
     company_types: list[CompanyType]
 
+
 class CompanyListItemResponse(BaseSchema):
     id: int
     name: str
@@ -17,6 +19,8 @@ class CompanyListItemResponse(BaseSchema):
     industry: str
     company_types: list[CompanyType]
 
+
 class CompanyResponse(CompanyListItemResponse):
     created_at: datetime
     modified_at: datetime | None
+    addresses: list[AddressResponse]

@@ -1,11 +1,10 @@
 from datetime import UTC, datetime
-from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path, status
-from sqlalchemy import select
+from fastapi import APIRouter, HTTPException, status
+from sqlalchemy.orm import selectinload, with_loader_criteria
 
 from skill_hunter_py.database import DbSession
-from skill_hunter_py.models.company import Company
+from skill_hunter_py.models.company import Address, Company
 from skill_hunter_py.schemas.company import CompanyListItemResponse, CompanyRequest, CompanyResponse
 from skill_hunter_py.utils import apply_updates
 
@@ -18,14 +17,27 @@ router = APIRouter(
 def get_companies(db: DbSession):
     return db.scalars(db.active_query(Company)).all()
 
+
 @router.get("/{id}", response_model=CompanyResponse)
 def get_company(id: int, db: DbSession):
-    company = db.get_by_id(Company, id)
+    statement = (
+        db.active_query(Company)
+        .where(Company.id == id)
+        .options(
+            selectinload(Company.addresses),
+            with_loader_criteria(
+                Address,
+                Address.deleted_at.is_(None),
+            ),
+        )
+    )
+
+    company = db.scalars(statement).one_or_none()
 
     if company is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f'Company with ID {id} not found',
+            detail=f"Company with ID {id} not found",
         )
 
     return company
@@ -43,6 +55,7 @@ def create_company(request: CompanyRequest, db: DbSession):
 
     return company
 
+
 @router.put("/{id}", response_model=CompanyResponse)
 def update_company(id: int, request: CompanyRequest, db: DbSession):
     company = db.get_by_id(Company, id)
@@ -50,15 +63,16 @@ def update_company(id: int, request: CompanyRequest, db: DbSession):
     if company is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f'Company with id {id} not found',
+            detail=f"Company with id {id} not found",
         )
 
     apply_updates(company, request)
-    
+
     db.commit()
     db.refresh(company)
 
     return company
+
 
 @router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_company(id: int, db: DbSession):
@@ -67,7 +81,7 @@ def delete_company(id: int, db: DbSession):
     if company is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f'Company with ID {id} not found',
+            detail=f"Company with ID {id} not found",
         )
 
     company.deleted_at = datetime.now(UTC)
