@@ -1,7 +1,8 @@
+from __future__ import annotations
 from typing import Annotated
-from collections.abc import Generator
+from collections.abc import Generator, Sequence
 from fastapi import Depends
-from sqlalchemy import select
+from sqlalchemy import func, select, Select
 from sqlalchemy.orm import Session, sessionmaker
 
 from skill_hunter_py.database import engine
@@ -10,7 +11,7 @@ from skill_hunter_py.models.company import Address, Company
 
 
 class DbSet[T: BaseEntity]:
-    def __init__(self, session: Session, model: type[T]):
+    def __init__(self, session: SkillHunterSession, model: type[T]):
         self.session = session
         self.model = model
 
@@ -19,12 +20,29 @@ class DbSet[T: BaseEntity]:
             self.model.deleted_at.is_(None)
         )
 
-    def get_all(self):
-        return self.session.scalars(self.query()).all()
+    def count(self, *filters) -> int:
+        stmt = (self.query()
+                .where(*filters)
+                .with_only_columns(func.count(self.model.id)))
 
-    def get_by_id(self, id: int) -> T | None:
-        statement = self.query().where(self.model.id == id)
-        return self.session.scalars(statement).one_or_none()
+        return self.session.execute(stmt).scalar_one()
+
+    def get_all(self,
+                *filters,
+                order_by: Sequence = (),
+                offset: int = 0,
+                limit: int | None = None) -> Sequence[T]:
+        stmt = (
+            self.query().where(*filters)
+            .order_by(*order_by, self.model.id.asc())
+            .offset(offset)
+            .limit(limit)
+        )
+        return self.session.fetch_all(stmt)
+
+    def get_by_id(self, id: int, *options) -> T | None:
+        statement = self.query().where(self.model.id == id).options(*options)
+        return self.session.fetch_one(statement)
 
     def add(self, entity: T) -> None:
         self.session.add(entity)
@@ -38,6 +56,12 @@ class SkillHunterSession(Session):
     @property
     def addresses(self) -> DbSet[Address]:
         return DbSet(self, Address)
+
+    def fetch_all[T: BaseEntity](self, statement: Select[tuple[T]]) -> Sequence[T]:
+        return self.scalars(statement).all()
+
+    def fetch_one[T: BaseEntity](self, statement: Select[tuple[T]]) -> Sequence[T]:
+        return self.scalars(statement).one_or_none()
 
 
 SessionLocal = sessionmaker(
