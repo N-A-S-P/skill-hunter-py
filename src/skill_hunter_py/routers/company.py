@@ -1,20 +1,46 @@
 from datetime import UTC, datetime
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy.orm import selectinload, with_loader_criteria
 
 from skill_hunter_py.repository import DbSession
 from skill_hunter_py.models.company import Address, Company
-from skill_hunter_py.schemas.company import CompanyListItemResponse, CompanyRequest, CompanyResponse
+from skill_hunter_py.schemas.company import CompanyListItemResponse, CompanyQueryParams, CompanyRequest, CompanyResponse
+from skill_hunter_py.schemas.query import PagedResponse
 
 router = APIRouter(
     prefix="/company",
     tags=["Companies"]
 )
 
-@router.get("/", response_model=list[CompanyListItemResponse])
-def get_companies(db: DbSession):
-    return db.companies.get_all()
+@router.get("/", response_model=PagedResponse[CompanyListItemResponse])
+def get_companies(
+    db: DbSession,
+    params: Annotated[CompanyQueryParams, Query()]
+):
+    filters = []
+
+    if params.name:
+        filters.append(Company.name.ilike(f"%{params.name}%"))
+
+    if params.industry:
+        filters.append(Company.industry == params.industry)
+    
+    rows = db.companies.get_all(
+        *filters,
+        offset=params.offset,
+        limit=params.page_size,
+    )
+
+    total_rows = db.companies.count(*filters)
+
+    return PagedResponse[CompanyListItemResponse](
+        rows=rows,
+        page_number=params.page_number,
+        page_size=params.page_size,
+        total_rows = total_rows
+    )
 
 
 @router.get("/{id}", response_model=CompanyResponse)
