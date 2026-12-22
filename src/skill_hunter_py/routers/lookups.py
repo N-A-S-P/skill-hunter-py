@@ -3,17 +3,17 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Path
 
 from skill_hunter_py.enums import (
+    AddressType,
     ApplicationStatus,
     CompanyType,
     ContactMethodContext,
     ContactMethodType,
-    OpportunityType,
+    EmploymentType,
     ProjectType,
     RelationshipType,
     TechnologyType,
     WorkLocation,
     to_lookup,
-    AddressType,
 )
 from skill_hunter_py.schemas.lookups import LookupResponse
 
@@ -28,7 +28,7 @@ _TYPE_MAP = {
     "company-type": CompanyType,
     "contact-method-context": ContactMethodContext,
     "contact-method-type": ContactMethodType,
-    "opportunity-type": OpportunityType,
+    "employment-type": EmploymentType,
     "project-type": ProjectType,
     "relationship-type": RelationshipType,
     "technology-type": TechnologyType,
