@@ -99,7 +99,8 @@ class InteractionType(LookupEnum):
     IN_PERSON_MEETING = "In-Person Meeting"
 
 
-class OpportunityType(LookupEnum):
+class EmploymentType(LookupEnum):
+    INTERNSHIP = "Internship"
     DIRECT_HIRE = "Direct Hire"
     CONTRACT = "Contract"
     CONTRACT_TO_HIRE = "Contract to Hire"

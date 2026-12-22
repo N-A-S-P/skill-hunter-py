@@ -6,7 +6,7 @@ from decimal import Decimal
 from sqlalchemy import CheckConstraint, Enum, ForeignKey, Numeric, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from skill_hunter_py.enums import ApplicationStatus, OpportunityType, WorkLocation
+from skill_hunter_py.enums import ApplicationStatus, EmploymentType, WorkLocation
 from skill_hunter_py.models.base_entity import BaseEntity
 
 from typing import TYPE_CHECKING
@@ -38,7 +38,7 @@ class Opportunity(BaseEntity):
     max_salary: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
 
     work_location: Mapped[WorkLocation] = mapped_column(Enum(WorkLocation))
-    opportunity_type: Mapped[OpportunityType] = mapped_column(Enum(OpportunityType))
+    opportunity_type: Mapped[EmploymentType] = mapped_column(Enum(EmploymentType))
 
     application: Mapped[Application | None] = relationship(
         back_populates="opportunity",
