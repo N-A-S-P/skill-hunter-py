@@ -14,7 +14,7 @@ class AddressResponse(BaseSchema):
 
 class AddressRequest(BaseSchema):
     line1: str
-    line2: str | None
+    line2: str | None = None
     city: str
     state: str
     zip_code: str
