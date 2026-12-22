@@ -26,6 +26,6 @@ class CompanyListItemResponse(BaseSchema):
 
 
 class CompanyResponse(CompanyListItemResponse):
+    addresses: list[AddressResponse]
     created_at: datetime
     modified_at: datetime | None
-    addresses: list[AddressResponse]
