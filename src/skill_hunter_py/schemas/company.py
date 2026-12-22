@@ -12,7 +12,7 @@ class CompanyQueryParams(QueryParams):
 
 class CompanyRequest(BaseSchema):
     name: str
-    website: str
+    website: str | None = None
     industry: str
     company_types: list[CompanyType]
 
@@ -20,7 +20,7 @@ class CompanyRequest(BaseSchema):
 class CompanyListItemResponse(BaseSchema):
     id: int
     name: str
-    website: str
+    website: str | None
     industry: str
     company_types: list[CompanyType]
 
