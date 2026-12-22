@@ -3,7 +3,12 @@ from datetime import datetime
 from skill_hunter_py.enums import CompanyType
 from skill_hunter_py.schemas import BaseSchema
 from skill_hunter_py.schemas.address import AddressResponse
+from skill_hunter_py.schemas.query import QueryParams
 
+
+class CompanyQueryParams(QueryParams):
+    name: str | None = None
+    industry: str | None = None
 
 class CompanyRequest(BaseSchema):
     name: str
