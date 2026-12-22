@@ -2,13 +2,19 @@ from __future__ import annotations
 from typing import Annotated
 from collections.abc import Generator, Sequence
 from fastapi import Depends
-from sqlalchemy import func, select, Select
+from sqlalchemy import create_engine, func, select, Select
 from sqlalchemy.orm import Session, sessionmaker
 
-from skill_hunter_py.database import engine
+from skill_hunter_py.config import settings
+
 from skill_hunter_py.models.base_entity import BaseEntity
 from skill_hunter_py.models.company import Address, Company
+from skill_hunter_py.models.engagement import Engagement
 
+engine = create_engine(
+    settings.database_url,
+    pool_pre_ping=True,
+)
 
 class DbSet[T: BaseEntity]:
     def __init__(self, session: SkillHunterSession, model: type[T]):
