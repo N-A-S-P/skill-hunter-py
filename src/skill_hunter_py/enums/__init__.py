@@ -92,18 +92,28 @@ class EntityType(LookupEnum):
     OPPORTUNITY = "Opportunity"
 
 
-class InteractionType(LookupEnum):
-    PHONE_CALL = "Phone Call"
-    EMAIL = "Email"
-    ONLINE_MEETING = "Online Meeting"
-    IN_PERSON_MEETING = "In-Person Meeting"
-
+class EmploymentEndReason(LookupEnum):
+    RESIGNED = "Resigned"
+    LAID_OFF = "Laid Off"
+    DISMISSED = "Dismissed"
+    CONTRACT_COMPLETED = "Contract Completed"
+    CONTRACT_TERMINATED = "Contract Terminated"
+    MUTUAL_AGREEMENT = "Mutual Agreement"
+    RETIRED = "Retired"
+    OTHER = "Other"
 
 class EmploymentType(LookupEnum):
     INTERNSHIP = "Internship"
     DIRECT_HIRE = "Direct Hire"
     CONTRACT = "Contract"
     CONTRACT_TO_HIRE = "Contract to Hire"
+
+
+class InteractionType(LookupEnum):
+    PHONE_CALL = "Phone Call"
+    EMAIL = "Email"
+    ONLINE_MEETING = "Online Meeting"
+    IN_PERSON_MEETING = "In-Person Meeting"
 
 
 class ProjectType(LookupEnum):

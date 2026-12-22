@@ -5,7 +5,7 @@ from datetime import date
 from sqlalchemy import CheckConstraint, Enum, ForeignKey, Index, Text, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from skill_hunter_py.enums import EmploymentType, ProjectType
+from skill_hunter_py.enums import EmploymentEndReason, EmploymentType, ProjectType
 from skill_hunter_py.models.base_entity import BaseEntity
 
 from typing import TYPE_CHECKING
@@ -61,6 +61,7 @@ class Engagement(BaseEntity):
     ended_on: Mapped[date | None]
 
     employment_type: Mapped[EmploymentType] = mapped_column(Enum(EmploymentType))
+    employment_end_reason: Mapped[EmploymentEndReason] = mapped_column(Enum(EmploymentEndReason))
 
     opportunity_id: Mapped[int | None] = mapped_column(
         ForeignKey("opportunities.id"),
