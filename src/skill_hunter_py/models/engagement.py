@@ -5,8 +5,8 @@ from datetime import date
 from sqlalchemy import CheckConstraint, Enum, ForeignKey, Index, Text, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from skill_hunter_py.enums import EmploymentEndReason, EmploymentType, ProjectType
-from skill_hunter_py.models.base_entity import BaseEntity
+from skill_hunter_py.enums import CompanyType, EmploymentEndReason, EmploymentType, ProjectType
+from skill_hunter_py.models.base_entity import Base, BaseEntity
 
 from typing import TYPE_CHECKING
 
@@ -60,8 +60,13 @@ class Engagement(BaseEntity):
     started_on: Mapped[date]
     ended_on: Mapped[date | None]
 
-    employment_type: Mapped[EmploymentType] = mapped_column(Enum(EmploymentType))
-    employment_end_reason: Mapped[EmploymentEndReason] = mapped_column(Enum(EmploymentEndReason))
+    employment_type: Mapped[EmploymentType] = mapped_column(
+        Enum(EmploymentType)
+    )
+
+    employment_end_reason: Mapped[EmploymentEndReason | None] = mapped_column(
+        Enum(EmploymentEndReason)
+    )
 
     opportunity_id: Mapped[int | None] = mapped_column(
         ForeignKey("opportunities.id"),
@@ -71,23 +76,9 @@ class Engagement(BaseEntity):
         back_populates="engagement",
     )
 
-    company_id: Mapped[int] = mapped_column(
-        ForeignKey("companies.id"),
-        index=True,
-    )
-    company: Mapped[Company] = relationship(
-        back_populates="engagements",
-        foreign_keys=[company_id]
-    )
-
-    # If not through a staffing agency, leave his None.
-    employer_company_id: Mapped[int | None] = mapped_column(
-        ForeignKey("companies.id"),
-        index=True,
-    )
-    employer_company: Mapped[Company | None] = relationship(
-        back_populates="engagements_placed",
-        foreign_keys=[employer_company_id]
+    engagement_companies: Mapped[list[EngagementCompany]] = relationship(
+        back_populates="engagement",
+        cascade="all, delete-orphan",
     )
 
     projects: Mapped[list[Project]] = relationship(
@@ -138,4 +129,31 @@ class Project(BaseEntity):
     technologies: Mapped[list[Technology]] = relationship(
         secondary="project_technologies",
         back_populates="projects",
+    )
+
+
+class EngagementCompany(Base):
+    __tablename__ = "engagement_companies"
+
+    engagement_id: Mapped[int] = mapped_column(
+        ForeignKey("engagements.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+
+    company_id: Mapped[int] = mapped_column(
+        ForeignKey("companies.id", ondelete="CASCADE"),
+        primary_key=True,
+        index=True
+    )
+
+    company_type: Mapped[CompanyType] = mapped_column(
+        Enum(CompanyType),
+    )
+
+    engagement: Mapped[Engagement] = relationship(
+        back_populates="engagement_companies"
+    )
+
+    company: Mapped[Company] = relationship(
+        back_populates="company_engagements"
     )
