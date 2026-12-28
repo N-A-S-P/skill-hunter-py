@@ -17,16 +17,25 @@ engine = create_engine(
 )
 
 class DbSet[T: BaseEntity]:
+    """
+    Provides entity-specific database operations.
+
+    Queries automatically exclude soft-deleted entities.
+    Changes are tracted by the associated session and are
+    not commited automatically.
+    """
     def __init__(self, session: SkillHunterSession, model: type[T]):
         self.session = session
         self.model = model
 
     def query(self):
+        """Build a SELECT statement excluding soft-deleted entities."""
         return select(self.model).where(
             self.model.deleted_at.is_(None)
         )
 
     def count(self, *filters) -> int:
+        """"""
         stmt = (self.query()
                 .where(*filters)
                 .with_only_columns(func.count(self.model.id)))
@@ -38,6 +47,7 @@ class DbSet[T: BaseEntity]:
                 order_by: Sequence = (),
                 offset: int = 0,
                 limit: int | None = None) -> Sequence[T]:
+        """"""
         stmt = (
             self.query().where(*filters)
             .order_by(*order_by, self.model.id.asc())
@@ -47,14 +57,30 @@ class DbSet[T: BaseEntity]:
         return self.session.fetch_all(stmt)
 
     def get_by_id(self, id: int, *options) -> T | None:
+        """
+        Retrieves a non-deleted entity by its primary key.
+
+        Accepts optional SQLAlchemy loader options for retrieving
+        associated entities.
+
+        Returns `None` if the entity does not exist or is soft deleted.
+        """
         statement = self.query().where(self.model.id == id).options(*options)
         return self.session.fetch_one(statement)
 
     def add(self, entity: T) -> None:
+        """Add an entity to the session without committing changes."""
         self.session.add(entity)
 
 
 class SkillHunterSession(Session):
+    """
+    Application-specific SQLAlchemy session providing
+    entity-specific DbSets and reusable Query execution methods.
+
+    Transaction management remains the responsibility of
+    the caller.
+    """
     @property
     def companies(self) -> DbSet[Company]:
         return DbSet(self, Company)
@@ -62,11 +88,20 @@ class SkillHunterSession(Session):
     @property
     def addresses(self) -> DbSet[Address]:
         return DbSet(self, Address)
-
     def fetch_all[T: BaseEntity](self, statement: Select[tuple[T]]) -> Sequence[T]:
+        """Execute a SELECT statement and return all matching entities"""
         return self.scalars(statement).all()
 
     def fetch_one[T: BaseEntity](self, statement: Select[tuple[T]]) -> Sequence[T]:
+        """
+        Execute a SELECT statement expecting at most one entity.
+        
+        Returns:
+            The matching entity or None if no entity matches.
+
+        Raises:
+            MultipleResultsFound: If more than one result is returned.
+        """
         return self.scalars(statement).one_or_none()
 
 
