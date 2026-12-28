@@ -5,13 +5,13 @@ from datetime import date
 from sqlalchemy import CheckConstraint, Enum, ForeignKey, Index, Text, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from skill_hunter_py.enums import CompanyType, EmploymentEndReason, EmploymentType, ProjectType
+from skill_hunter_py.enums import CompanyType, EmploymentEndReason, EmploymentType, ProjectType, WorkLocation
 from skill_hunter_py.models.base_entity import Base, BaseEntity
 
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from skill_hunter_py.models.company import Company
+    from skill_hunter_py.models.company import Company, Address
     from skill_hunter_py.models.competency import Skill, Technology
     from skill_hunter_py.models.opportunity import Opportunity
 
@@ -64,9 +64,20 @@ class Engagement(BaseEntity):
         Enum(EmploymentType)
     )
 
+    work_location: Mapped[WorkLocation] = mapped_column(
+        Enum(WorkLocation)
+    )
+
     employment_end_reason: Mapped[EmploymentEndReason | None] = mapped_column(
         Enum(EmploymentEndReason)
     )
+
+    work_address_id: Mapped[int | None] = mapped_column(
+        ForeignKey("addresses.id"),
+        index=True,
+    )
+
+    work_address: Mapped[Address | None] = relationship()
 
     opportunity_id: Mapped[int | None] = mapped_column(
         ForeignKey("opportunities.id"),
