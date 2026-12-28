@@ -249,6 +249,7 @@ SQLAlchemy relationship configuration errors may not become apparent until the f
 Mapper configuration can be validated independently of starting the API:
 
 ```
+uv run python -c "import skill_hunter_py.models; from sqlalchemy.orm import configure_mappers; configure_mappers()"
 ```
 
 Verify that relationship names, foreign keys, and corresponding `back_populates` declarations are consistent.
