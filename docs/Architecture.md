@@ -34,12 +34,13 @@ The architecture is intened to evolve alongside the application rather than impo
 
 | Component       | Responsibility |
 | --------------- | -------------- |
-| `models/`       | SQLAlchemy entities and database relationships |
-| `routers/`      | API endpoints and resource-specific operations |
-| `schemas/`      | Pydantic request, response and query models |
-| `static/`       | Static application assets |
-| `config.py`     | Application configuration |
-| `enums.py`      | Shared domain enumerations |
+| `models/`       | SQLAlchemy entities and database relationships    |
+| `routers/`      | API endpoints and resource-specific operations    |
+| `schemas/`      | Pydantic request, response and query models       |
+| `static/`       | Static application assets                         |
+| `validators/`   | Business rules and relationship validation        |
+| `config.py`     | Application configuration                         |
+| `enums.py`      | Shared domain enumerations                        |
 | `main.py`       | Application initialization and router registration |
 | `repository.py` | Database engine configuration, database session and reusable persistence operations |
 
