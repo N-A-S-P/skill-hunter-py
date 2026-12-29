@@ -71,6 +71,11 @@ class CompanyType(LookupEnum):
     HIRER = "Hirer"
 
 
+class CompensationType(LookupEnum):
+    HOURLY = "Hourly"
+    ANNUAL = "Annual"
+
+
 class ContactMethodContext(LookupEnum):
     PERSONAL = "Personal"
     WORK = "Work"
