@@ -67,7 +67,7 @@ def create_address(company_id: int, request: AddressRequest, db: DbSession):
             detail=f"Company with ID {company_id} not found",
         )
 
-    address = Address(**request.model_dump(by_alias=False))
+    address = Address(**request.to_dict())
     address.company_id = company_id
 
     db.addresses.add(address)

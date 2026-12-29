@@ -79,7 +79,7 @@ def get_company(id: int, db: DbSession):
         response_model=CompanyResponse,
         status_code=status.HTTP_201_CREATED)
 def create_company(request: CompanyRequest, db: DbSession):
-    company = Company(**request.model_dump(by_alias=False))
+    company = Company(**request.to_dict())
 
     db.companies.add(company)
     db.commit()
