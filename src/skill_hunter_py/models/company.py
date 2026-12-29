@@ -42,7 +42,7 @@ class Company(BaseEntity):
     __tablename__ = "companies"
 
     name: Mapped[str]
-    website: Mapped[str]
+    website: Mapped[str | None]
     industry: Mapped[str]
 
     addresses: Mapped[list[Address]] = relationship(
