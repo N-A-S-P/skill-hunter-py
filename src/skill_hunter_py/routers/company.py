@@ -43,6 +43,18 @@ def get_companies(
     )
 
 
+@router.get("/industries", response_model=list[str])
+def get_industries(db: DbSession):
+    stmt = (
+        db.companies.query()
+        .with_only_columns(Company.industry)
+        .distinct()
+        .order_by(Company.industry)
+    )
+
+    return db.fetch_all(stmt)
+
+
 @router.get("/{id}", response_model=CompanyResponse)
 def get_company(id: int, db: DbSession):
     company = db.companies.get_by_id(
