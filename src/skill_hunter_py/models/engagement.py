@@ -1,17 +1,22 @@
 from __future__ import annotations
 
 from datetime import date
-
-from sqlalchemy import CheckConstraint, Enum, ForeignKey, Index, Text, text
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-
-from skill_hunter_py.enums import CompanyType, EmploymentEndReason, EmploymentType, ProjectType, WorkLocation
-from skill_hunter_py.models.base_entity import Base, BaseEntity
-
 from typing import TYPE_CHECKING
 
+from sqlalchemy import CheckConstraint, Enum, ForeignKey, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from skill_hunter_py.enums import (
+    CompanyType,
+    EmploymentEndReason,
+    EmploymentType,
+    ProjectType,
+    WorkLocation,
+)
+from skill_hunter_py.models.base_entity import Base, BaseEntity
+
 if TYPE_CHECKING:
-    from skill_hunter_py.models.company import Company, Address
+    from skill_hunter_py.models.company import Address, Company
     from skill_hunter_py.models.competency import Skill, Technology
     from skill_hunter_py.models.opportunity import Opportunity
 

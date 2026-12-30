@@ -1,11 +1,10 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from skill_hunter_py.schemas import BaseSchema

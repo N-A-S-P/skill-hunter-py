@@ -1,5 +1,4 @@
-from . import associations # noqa: F401
-
+from . import associations  # noqa: F401
 from .company import Address, Company
 from .company_contact import CompanyContact
 from .competency import Skill, Technology

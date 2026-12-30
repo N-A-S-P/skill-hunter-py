@@ -1,6 +1,7 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
+
 class Settings(BaseSettings):
     db_driver: str = 'postgresql+psycopg'
     db_user: str

@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from sqlalchemy import CheckConstraint, Enum, ForeignKey, Numeric, Text
 from sqlalchemy.orm import Mapped, composite, mapped_column, relationship
@@ -10,11 +11,9 @@ from sqlalchemy.orm import Mapped, composite, mapped_column, relationship
 from skill_hunter_py.enums import ApplicationStatus, CompensationType, EmploymentType, WorkLocation
 from skill_hunter_py.models.base_entity import BaseEntity
 
-from typing import TYPE_CHECKING
-
 if TYPE_CHECKING:
-    from skill_hunter_py.models.engagement import Engagement
     from skill_hunter_py.models.company import Company
+    from skill_hunter_py.models.engagement import Engagement
 
 
 @dataclass

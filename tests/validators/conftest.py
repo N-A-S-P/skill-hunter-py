@@ -1,8 +1,10 @@
+from datetime import date
+
 import pytest
 
-from datetime import date
 from skill_hunter_py.enums import CompanyType, EmploymentType, WorkLocation
 from skill_hunter_py.schemas.engagement import EngagementCompanyRequest, EngagementRequest
+
 
 @pytest.fixture
 def engagement_request() -> EngagementRequest:

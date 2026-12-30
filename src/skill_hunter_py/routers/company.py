@@ -4,9 +4,14 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy.orm import selectinload, with_loader_criteria
 
-from skill_hunter_py.repository import DbSession
 from skill_hunter_py.models.company import Address, Company
-from skill_hunter_py.schemas.company import CompanyListItemResponse, CompanyQueryParams, CompanyRequest, CompanyResponse
+from skill_hunter_py.repository import DbSession
+from skill_hunter_py.schemas.company import (
+    CompanyListItemResponse,
+    CompanyQueryParams,
+    CompanyRequest,
+    CompanyResponse,
+)
 from skill_hunter_py.schemas.query import PagedResponse
 
 router = APIRouter(

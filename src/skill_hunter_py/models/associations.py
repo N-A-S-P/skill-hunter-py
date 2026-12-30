@@ -5,6 +5,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from skill_hunter_py.models.base_entity import Base
 
+
 class EngagementSkill(Base):
     __tablename__="engagement_skills"
 

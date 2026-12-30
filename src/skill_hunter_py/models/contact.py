@@ -1,12 +1,12 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from sqlalchemy import Enum, ForeignKey, Index, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from skill_hunter_py.enums import ContactMethodContext, ContactMethodType
 from skill_hunter_py.models.base_entity import BaseEntity
-
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from skill_hunter_py.models.company_contact import CompanyContact

@@ -1,10 +1,10 @@
 from datetime import UTC, datetime
+
 from fastapi import APIRouter, HTTPException, status
 
-from skill_hunter_py.repository import DbSession
 from skill_hunter_py.models.company import Address
+from skill_hunter_py.repository import DbSession
 from skill_hunter_py.schemas.address import AddressRequest, AddressResponse
-
 
 router = APIRouter(
     prefix="/company/{company_id}/address",

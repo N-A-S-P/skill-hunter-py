@@ -1,4 +1,5 @@
 from pydantic import Field, computed_field
+
 from skill_hunter_py.schemas import BaseSchema
 
 
