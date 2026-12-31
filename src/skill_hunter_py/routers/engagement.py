@@ -16,7 +16,7 @@ from skill_hunter_py.schemas.engagement import (
     EngagementResponse,
 )
 from skill_hunter_py.schemas.query import PagedResponse
-from skill_hunter_py.validators.engagement import EngagementValidatorDep
+from skill_hunter_py.validators.engagement import EngagementEndValidatorDep, EngagementValidatorDep
 
 router = APIRouter(
     prefix="/engagement",
@@ -116,8 +116,15 @@ def update_engagement(id: int, request: EngagementRequest, db: DbSession, valida
 
 
 @router.put("/{id}/end", response_model=EngagementResponse)
-def end_employment(id: int, request: EngagementEndRequest, db: DbSession):
+def end_employment(id: int, request: EngagementEndRequest, db: DbSession, validator: EngagementEndValidatorDep):
     engagement: Engagement = get_engagement(id, db)
+
+    errs = validator.validate(request, started_on=engagement.started_on)
+    if errs:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=errs.to_dict()
+        )
 
     engagement.ended_on = request.ended_on
     engagement.employment_end_reason = request.reason

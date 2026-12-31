@@ -1,10 +1,12 @@
-from typing import Annotated
+from typing import Annotated, Any
+
+from datetime import date
 
 from fastapi import Depends
 
 from skill_hunter_py.enums import CompanyType, WorkLocation
 from skill_hunter_py.repository import DbSession
-from skill_hunter_py.schemas.engagement import EngagementRequest
+from skill_hunter_py.schemas.engagement import EngagementEndRequest, EngagementRequest
 from skill_hunter_py.schemas.errors import FieldErrors
 from skill_hunter_py.validators import Validator
 
@@ -85,4 +87,19 @@ class EngagementValidator(Validator[EngagementRequest]):
 EngagementValidatorDep = Annotated[
     EngagementValidator,
     Depends(EngagementValidator),
+]
+
+class EngagementEndRequestValidator(Validator[EngagementEndRequest]):
+    def validate(self, request: EngagementEndRequest, **kwargs: Any) -> FieldErrors:
+        errs = FieldErrors()
+        started_on: date = kwargs["started_on"]
+
+        if request.ended_on < started_on:
+            errs.add("endedOn", "End date cannot precede start date.")
+
+        return errs
+
+EngagementEndValidatorDep = Annotated[
+    EngagementEndRequestValidator,
+    Depends(EngagementEndRequestValidator)
 ]
