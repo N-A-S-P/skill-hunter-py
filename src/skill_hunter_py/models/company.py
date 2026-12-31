@@ -13,7 +13,7 @@ from skill_hunter_py.models.base_entity import BaseEntity
 if TYPE_CHECKING:
     from skill_hunter_py.models.company_contact import CompanyContact
     from skill_hunter_py.models.engagement import EngagementCompany
-    from skill_hunter_py.models.opportunity import Opportunity
+    from skill_hunter_py.models.opportunity import Opportunity, OpportunityCompany
 
 class Address(BaseEntity):
     __tablename__ = "addresses"
@@ -55,17 +55,17 @@ class Company(BaseEntity):
         default=list,
     )
 
-    opportunities: Mapped[list[Opportunity]] = relationship(
-        back_populates="company",
-        cascade="all, delete-orphan",
-    )
-
     company_contacts: Mapped[list[CompanyContact]] = relationship(
         back_populates="company",
         cascade="all, delete-orphan",
     )
 
     company_engagements: Mapped[list[EngagementCompany]] = relationship(
+        back_populates="company",
+        cascade="all, delete-orphan"
+    )
+
+    company_opportunities: Mapped[list[OpportunityCompany]] = relationship(
         back_populates="company",
         cascade="all, delete-orphan"
     )

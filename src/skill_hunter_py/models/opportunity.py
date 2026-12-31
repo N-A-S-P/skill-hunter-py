@@ -8,8 +8,8 @@ from typing import TYPE_CHECKING
 from sqlalchemy import CheckConstraint, Enum, ForeignKey, Numeric, Text
 from sqlalchemy.orm import Mapped, composite, mapped_column, relationship
 
-from skill_hunter_py.enums import ApplicationStatus, CompensationType, EmploymentType, WorkLocation
-from skill_hunter_py.models.base_entity import BaseEntity
+from skill_hunter_py.enums import ApplicationStatus, CompanyType, CompensationType, EmploymentType, WorkLocation
+from skill_hunter_py.models.base_entity import Base, BaseEntity
 
 if TYPE_CHECKING:
     from skill_hunter_py.models.company import Company
@@ -67,12 +67,9 @@ OR compensation_type IS NOT NULL
         cascade="all, delete-orphan",
     )
 
-    company_id: Mapped[int] = mapped_column(
-        ForeignKey("companies.id"),
-        index=True,
-    )
-    company: Mapped[Company] = relationship(
-        back_populates="opportunities",
+    opportunity_companies: Mapped[list[OpportunityCompany]] = relationship(
+        back_populates="opportunity",
+        cascade="all, delete-orphan",
     )
 
     engagement: Mapped[Engagement | None] = relationship(
@@ -113,4 +110,30 @@ class ApplicationHistory(BaseEntity):
 
     application: Mapped["Application"] = relationship(
         back_populates="history",
+    )
+
+class OpportunityCompany(Base):
+    __tablename__ = "opportunity_company"
+
+    opportunity_id: Mapped[int] = mapped_column(
+        ForeignKey("opportunities.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+
+    company_id: Mapped[int] = mapped_column(
+        ForeignKey("companies.id", ondelete="CASCADE"),
+        primary_key=True,
+        index=True
+    )
+
+    company_type: Mapped[CompanyType] = mapped_column(
+        Enum(CompanyType),
+    )
+
+    opportunity: Mapped[Opportunity] = relationship(
+        back_populates="opportunity_companies"
+    )
+
+    company: Mapped[Company] = relationship(
+        back_populates="company_opportunities"
     )
