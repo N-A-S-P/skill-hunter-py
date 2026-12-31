@@ -32,6 +32,6 @@ class BaseEntity(Base):
         DateTime(timezone=True),
     )
 
-    def apply_changes(self, request: BaseSchema):
-        for field, value in request.model_dump(by_alias=False).items():
+    def apply_changes(self, request: BaseSchema, **kwargs):
+        for field, value in request.to_dict(**kwargs).items():
             setattr(self, field, value)
