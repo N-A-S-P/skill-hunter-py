@@ -1,77 +1,88 @@
-from fastapi import HTTPException, status
+from typing import Annotated
+
+from fastapi import Depends
 
 from skill_hunter_py.enums import CompanyType, WorkLocation
 from skill_hunter_py.repository import DbSession
 from skill_hunter_py.schemas.engagement import EngagementRequest
 from skill_hunter_py.schemas.errors import FieldErrors
+from skill_hunter_py.validators import Validator
 
 
-def validate(request: EngagementRequest, db: DbSession) -> None:
-    errs = FieldErrors()
+class EngagementValidator(Validator[EngagementRequest]):
+    def __init__(
+            self,
+            db: DbSession
+    ) -> None:
+        self.__db = db
 
-    if request.ended_on is not None:
-        if request.ended_on < request.started_on:
-            errs.add(
-                "endedOn",
-                "End date cannot precede start date."
-            )
+    def validate(self, request: EngagementRequest) -> FieldErrors:
+        errs = FieldErrors()
 
-        if request.employment_end_reason is None:
-            errs.add(
-                "employmentEndReason",
-                "Employment end reason is required."
-            )
+        if request.ended_on is not None:
+            if request.ended_on < request.started_on:
+                errs.add(
+                    "endedOn",
+                    "End date cannot precede start date."
+                )
 
-    if not request.companies:
-        errs.add(
-            "companies",
-            "An engagement must have at least one company."
-        )
-    elif not any(
-        c.company_type == CompanyType.HIRER
-        for c in request.companies
-    ):
-        errs.add(
-            "companies",
-            "An engagement must have at least one hirer."
-        )
+            if request.employment_end_reason is None:
+                errs.add(
+                    "employmentEndReason",
+                    "Employment end reason is required."
+                )
 
-    company_ids = {c.company_id for c in request.companies}
-
-    if len(company_ids) != len(request.companies):
-        errs.add(
-            "companies",
-            "An engagement cannot contain duplicate companies."
-        )
-
-    for c in company_ids:
-        if db.companies.get_by_id(c) is None:
+        if not request.companies:
             errs.add(
                 "companies",
-                f"Company with ID {c} does not exist."
+                "An engagement must have at least one company."
             )
-
-    if request.work_address_id is not None:
-        if request.work_location == WorkLocation.REMOTE:
+        elif not any(
+            c.company_type == CompanyType.HIRER
+            for c in request.companies
+        ):
             errs.add(
-                "workAddressId",
-                "Remote engagements cannot have a work address."
+                "companies",
+                "An engagement must have at least one hirer."
             )
-        else:
-            address = db.addresses.get_by_id(request.work_address_id)
-            if address is None:
+
+        company_ids = {c.company_id for c in request.companies}
+
+        if len(company_ids) != len(request.companies):
+            errs.add(
+                "companies",
+                "An engagement cannot contain duplicate companies."
+            )
+
+        for c in company_ids:
+            if self.__db.companies.get_by_id(c) is None:
                 errs.add(
-                    "workAddressId",
-                    "The specified work address does not exist."
-                )
-            elif address.company_id not in company_ids:
-                errs.add(
-                    "workAddressId",
-                    "The work address must belong to a participating company."
+                    "companies",
+                    f"Company with ID {c} does not exist."
                 )
 
-    if errs:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=errs.to_dict()
-        )
+        if request.work_address_id is not None:
+            if request.work_location == WorkLocation.REMOTE:
+                errs.add(
+                    "workAddressId",
+                    "Remote engagements cannot have a work address."
+                )
+            else:
+                address = self.__db.addresses.get_by_id(request.work_address_id)
+                if address is None:
+                    errs.add(
+                        "workAddressId",
+                        "The specified work address does not exist."
+                    )
+                elif address.company_id not in company_ids:
+                    errs.add(
+                        "workAddressId",
+                        "The work address must belong to a participating company."
+                    )
+
+        return errs
+
+EngagementValidatorDep = Annotated[
+    EngagementValidator,
+    Depends(EngagementValidator),
+]
