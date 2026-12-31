@@ -1,12 +1,13 @@
 from __future__ import annotations
-from typing import Annotated
+
 from collections.abc import Generator, Sequence
+from typing import Annotated
+
 from fastapi import Depends
-from sqlalchemy import create_engine, func, select, Select
+from sqlalchemy import Select, create_engine, func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from skill_hunter_py.config import settings
-
 from skill_hunter_py.models.base_entity import BaseEntity
 from skill_hunter_py.models.company import Address, Company
 from skill_hunter_py.models.engagement import Engagement
@@ -88,16 +89,22 @@ class SkillHunterSession(Session):
     @property
     def addresses(self) -> DbSet[Address]:
         return DbSet(self, Address)
-    def fetch_all[T: BaseEntity](self, statement: Select[tuple[T]]) -> Sequence[T]:
-        """Execute a SELECT statement and return all matching entities"""
+
+    @property
+    def engagements(self) -> DbSet[Engagement]:
+        return DbSet(self, Engagement)
+    
+    def fetch_all[T](self, statement: Select[tuple[T]]) -> Sequence[T]:
+        """Execute a SELECT statement and return all scalar results"""
         return self.scalars(statement).all()
 
-    def fetch_one[T: BaseEntity](self, statement: Select[tuple[T]]) -> Sequence[T]:
+
+    def fetch_one[T](self, statement: Select[tuple[T]]) -> Sequence[T]:
         """
-        Execute a SELECT statement expecting at most one entity.
+        Execute a SELECT statement expecting at most one scalar result.
         
         Returns:
-            The matching entity or None if no entity matches.
+            The matching result or None if no matches.
 
         Raises:
             MultipleResultsFound: If more than one result is returned.

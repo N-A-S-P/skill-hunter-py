@@ -1,10 +1,13 @@
-from fastapi import FastAPI
-from fastapi.openapi.docs import get_swagger_ui_html
-from fastapi.staticfiles import StaticFiles
-
 from pathlib import Path
 
-from .routers import address, company, lookups
+from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from skill_hunter_py.routers import address, company, engagement, lookups
+from skill_hunter_py.schemas.errors import FieldErrors
 
 app = FastAPI(
     title="Skill Hunter API",
@@ -19,10 +22,24 @@ app.mount(
     name="static"
 )
 
-app.include_router(address.router)
-app.include_router(company.router)
-app.include_router(lookups.router)
+@app.exception_handler(RequestValidationError)
+async def handle_validation_error(
+    _: Request,
+    ex: RequestValidationError
+) -> JSONResponse:
+    errs = FieldErrors()
 
+    for error in ex.errors():
+        field = ".".join(
+            str(part) for part in error["loc"][1:]
+        ) or "body"
+        errs.add(field, error["msg"])
+
+    return JSONResponse(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        content={"detail": errs.to_dict()}
+    )
+    
 
 @app.get("/docs", include_in_schema=False)
 def swagger_docs():
@@ -31,6 +48,14 @@ def swagger_docs():
         title=f"{app.title} - Swagger UI",
         swagger_favicon_url="/static/leopard-colored.svg",
     )
-@app.get("/health")
+
+
+@app.get("/health", tags=["Health"])
 def health():
     return {"status": "healthy"}
+
+
+app.include_router(address.router)
+app.include_router(company.router)
+app.include_router(engagement.router)
+app.include_router(lookups.router)
