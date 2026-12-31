@@ -16,3 +16,9 @@ class FieldErrors:
 
     def __bool__(self) -> bool:
         return bool(self.__errs)
+
+    def __contains__(self, field: str) -> bool:
+        return field in self.__errs
+
+    def __getitem__(self, field: str) -> list[str]:
+        return self.__errs[field].copy()
